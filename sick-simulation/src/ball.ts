@@ -1,18 +1,29 @@
-import { Sprite, Texture, Point, Rectangle } from "pixi.js";
+import { Sprite, Texture, Point, Rectangle, STATE_BITS } from "pixi.js";
+
+export const Status = {
+  HEALTHY: 0xffffff,
+  INFECTED: 0xff0000,
+  QUARATINED: 2,
+  CURED: 3,
+};
+
+export type Status = (typeof Status)[keyof typeof Status];
 
 export class Ball extends Sprite {
   public radius: number;
   public velocity: Point;
   public mass: number;
   private color: number;
+  public status: Status;
   constructor(
     texture: Texture,
     radius: number,
-    color: number = 0xffffff,
     x: number = 50,
     y: number = 50,
     vx: number = 3,
     vy: number = 3,
+    healthStatus: Status = Status.HEALTHY,
+    color: number = 0xffffff,
   ) {
     // Pass the loaded texture to the parent Sprite constructor
     super(texture);
@@ -22,11 +33,12 @@ export class Ball extends Sprite {
     this.height = radius * 2;
     this.velocity = new Point(vx, vy);
     this.mass = 1;
+    this.status = healthStatus;
 
     // Configure built-in Sprite properties
-    this.color = color;
+    this.color = this.status;
     this.anchor.set(0.5);
-    this.tint = color;
+    this.tint = this.status;
     this.position.set(x, y);
   }
 
@@ -52,6 +64,15 @@ export class Ball extends Sprite {
     } else if (this.y + this.radius >= bounds.height) {
       this.y = bounds.height - this.radius;
       this.velocity.y *= -1;
+    }
+  }
+
+  processInfection(otherBall: Ball, infectionChance: number) {
+    if (otherBall.status == Status.INFECTED && this.status == Status.HEALTHY) {
+      if (Math.random() < infectionChance) {
+        this.status = Status.INFECTED;
+        this.color = Status.INFECTED;
+      }
     }
   }
 }

@@ -1,10 +1,11 @@
 import { Application, Assets, Sprite, Graphics } from "pixi.js";
-import { Ball } from "./ball";
-
+import { Ball, Status } from "./ball";
+import { HistoryPoint, SimulationChart } from "./history-tracker";
 const RADIUS = 10;
+const INFECTION_CHANCE = 0.5;
 const app = new Application();
 
-await app.init({ background: "#1099bb", resizeTo: window, antialias: true });
+await app.init({ background: "#1099bb", width: 800, height: 600, antialias: true });
 document.getElementById("pixi-container")!.appendChild(app.canvas);
 
 //Ball texture
@@ -20,7 +21,11 @@ for (let i = 0; i < 100; i++) {
   const y = RADIUS + Math.random() * (app.screen.height - RADIUS * 2);
   const vx = (Math.random() - 0.5) * 7;
   const vy = (Math.random() - 0.5) * 7;
-  let newBall = new Ball(sharedBallTexture, RADIUS, 0xffffff, x, y, vx, vy);
+
+  let newBall =
+    i == 10
+      ? new Ball(sharedBallTexture, RADIUS, x, y, vx, vy, Status.INFECTED)
+      : new Ball(sharedBallTexture, RADIUS, x, y, vx, vy);
   balls.push(newBall);
   app.stage.addChild(newBall);
 }
@@ -93,9 +98,16 @@ function findCollision(balls: Ball[]) {
 
       b.velocity.x = newVelBNormal * nX + velBTangent * tX;
       b.velocity.y = newVelBNormal * nY + velBTangent * tY;
+
+      a.processInfection(b, INFECTION_CHANCE);
+      b.processInfection(a, INFECTION_CHANCE);
     }
   }
 }
+
+
+const canvas = document.getElementById("chart-canvas") as HTMLCanvasElement;
+const simulationChart = new SimulationChart(canvas);
 
 app.ticker.add((time) => {
   for (const ball of balls) {
@@ -103,4 +115,8 @@ app.ticker.add((time) => {
   }
 
   findCollision(balls);
+  
+
+  simulationChart.draw();
+  
 });
