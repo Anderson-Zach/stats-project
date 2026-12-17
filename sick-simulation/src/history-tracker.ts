@@ -1,7 +1,7 @@
 export interface HistoryPoint {
   susceptible: number; // light blue / white
-  infected: number;    // brown / red
-  recovered: number;   // purple
+  infected: number; // brown / red
+  recovered: number; // purple
 }
 
 export class SimulationChart {
@@ -11,9 +11,13 @@ export class SimulationChart {
   private width: number;
 
   constructor(private canvas: HTMLCanvasElement) {
+    const dpr = window.devicePixelRatio || 1;
     this.height = canvas.height;
-    this.width = canvas.width
+    this.width = canvas.width;
+    canvas.width = this.width * dpr;
+    canvas.height = this.height * dpr;
     this.ctx = canvas.getContext("2d")!;
+    this.ctx.scale(dpr, dpr);
   }
 
   addPoint(point: HistoryPoint) {
@@ -22,12 +26,30 @@ export class SimulationChart {
   }
 
   draw() {
-    this.ctx.beginPath();
-    this.ctx.moveTo(0,0);
-    this.ctx.lineTo(0,10);
-    this.ctx.strokeStyle = "green";
-    this.ctx.lineWidth = 4;
-    this.ctx.stroke();
+    this.ctx.clearRect(0, 0, this.width, this.height);
+    let heightPoint = this.height / 300;
+    for (let i = 0; i < this.history.length; i++) {
+      let histStat = this.history[i];
+      let x = 0.25 * i;
+      let sliceW = 0.5;
+      this.ctx.fillStyle = "green";
+      this.ctx.fillRect(x, 0, sliceW, heightPoint * histStat.susceptible);
 
+      this.ctx.fillStyle = "blue";
+      this.ctx.fillRect(
+        x,
+        heightPoint * histStat.susceptible,
+        sliceW,
+        heightPoint * histStat.recovered,
+      );
+
+      this.ctx.fillStyle = "red";
+      this.ctx.fillRect(
+        x,
+        heightPoint * histStat.susceptible + heightPoint * histStat.recovered,
+        sliceW,
+        heightPoint * histStat.infected,
+      );
+    }
   }
 }

@@ -1,7 +1,7 @@
-import { Sprite, Texture, Point, Rectangle, STATE_BITS } from "pixi.js";
+import { Sprite, Texture, Point, Rectangle, STATE_BITS, Ticker } from "pixi.js";
 
 export const Status = {
-  HEALTHY: 0xffffff,
+  SUSCEPTIBLE: 0xffffff,
   INFECTED: 0xff0000,
   QUARATINED: 2,
   CURED: 3,
@@ -15,6 +15,9 @@ export class Ball extends Sprite {
   public mass: number;
   private color: number;
   public status: Status;
+  private sickTime: number;
+  private stateTimerMs: number;
+
   constructor(
     texture: Texture,
     radius: number,
@@ -22,7 +25,7 @@ export class Ball extends Sprite {
     y: number = 50,
     vx: number = 3,
     vy: number = 3,
-    healthStatus: Status = Status.HEALTHY,
+    healthStatus: Status = Status.SUSCEPTIBLE,
     color: number = 0xffffff,
   ) {
     // Pass the loaded texture to the parent Sprite constructor
@@ -40,21 +43,44 @@ export class Ball extends Sprite {
     this.anchor.set(0.5);
     this.tint = this.status;
     this.position.set(x, y);
+    this.stateTimerMs = 0;
+    this.sickTime = 5000;
   }
 
-  update(deltaTime: number, bounds: Rectangle) {
+  update(time: Ticker, bounds: Rectangle) {
+    let deltaTime = time.deltaTime;
+    if (this.status === Status.INFECTED) {
+      this.stateTimerMs += time.deltaMS;
+
+      if (this.stateTimerMs >= this.sickTime) {
+        this.status = Status.CURED;
+        this.color = Status.CURED;
+        this.stateTimerMs = 0;
+      }
+    }
     if (this.tint !== this.color) {
       this.tint = this.color;
     }
     this.x += this.velocity.x * deltaTime;
     this.y += this.velocity.y * deltaTime;
 
-    if (this.x - this.radius <= 0) {
-      this.x = this.radius;
-      this.velocity.x *= -1;
-    } else if (this.x + this.radius >= bounds.width) {
-      this.x = bounds.width - this.radius;
-      this.velocity.x *= -1;
+    if (this.status == Status.CURED) {
+      this.x = 750;
+      if (this.x - this.radius <= bounds.width) {
+        this.x =bounds.width + this.radius;
+        this.velocity.x *= -1;
+      } else if (this.x + this.radius >= bounds.width + 100) {
+        this.x = bounds.width + 100 - this.radius;
+        this.velocity.x *= -1;
+      }
+    } else {
+      if (this.x - this.radius <= 0) {
+        this.x = this.radius;
+        this.velocity.x *= -1;
+      } else if (this.x + this.radius >= bounds.width) {
+        this.x = bounds.width - this.radius;
+        this.velocity.x *= -1;
+      }
     }
 
     // Top & Bottom walls
@@ -68,10 +94,11 @@ export class Ball extends Sprite {
   }
 
   processInfection(otherBall: Ball, infectionChance: number) {
-    if (otherBall.status == Status.INFECTED && this.status == Status.HEALTHY) {
+    if (otherBall.status == Status.INFECTED && this.status == Status.SUSCEPTIBLE) {
       if (Math.random() < infectionChance) {
         this.status = Status.INFECTED;
         this.color = Status.INFECTED;
+        this.stateTimerMs = 0;
       }
     }
   }
