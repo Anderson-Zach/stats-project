@@ -1,4 +1,4 @@
-import { Sprite, Texture, Point, Rectangle, STATE_BITS, Ticker } from "pixi.js";
+import { Sprite, type Texture, Point, type Rectangle, type Ticker } from "pixi.js";
 
 export const Status = {
   SUSCEPTIBLE: 0x00b000,
@@ -29,7 +29,6 @@ export class Ball extends Sprite {
     vy: number = 3,
     healthStatus: Status = Status.SUSCEPTIBLE,
     type: number = 1,
-    color: number = 0xffffff,
   ) {
     // Pass the loaded texture to the parent Sprite constructor
     super(texture);

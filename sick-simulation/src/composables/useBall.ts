@@ -1,4 +1,4 @@
-import { Application, Graphics, Texture } from "pixi.js";
+import { type Application,  type Texture, Graphics } from "pixi.js"
 import { Ball, Status } from "../ball";
 import { RADIUS, INFECTION_CHANCE, BALL_COUNT, BASE_RADIUS, STOP_WALL } from "../constants";
 

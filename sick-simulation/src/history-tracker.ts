@@ -11,7 +11,7 @@ export class SimulationChart {
   private height: number;
   private width: number;
 
-  constructor(private canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement) {
     const dpr = window.devicePixelRatio || 1;
     this.height = canvas.height;
     this.width = canvas.width;
