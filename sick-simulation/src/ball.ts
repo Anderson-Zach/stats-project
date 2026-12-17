@@ -28,6 +28,7 @@ export class Ball extends Sprite {
     vx: number = 3,
     vy: number = 3,
     healthStatus: Status = Status.SUSCEPTIBLE,
+    type: number = 1,
     color: number = 0xffffff,
   ) {
     // Pass the loaded texture to the parent Sprite constructor
@@ -47,8 +48,11 @@ export class Ball extends Sprite {
     this.position.set(x, y);
     this.stateTimerMs = 0;
     this.timeToQuarantine = 0;
-    for (let i = 0; i < 4; i++) {
-      this.timeToQuarantine += -2 * Math.log(1 - Math.random());
+    let k = type == 2 ? 5 : 4;
+    let theta = type == 2 ? 4 : 2;
+   
+    for (let i = 0; i < k; i++) {
+      this.timeToQuarantine += -theta * Math.log(1 - Math.random());
     }
 
     this.timeToComa = this.rollTimeToComa();

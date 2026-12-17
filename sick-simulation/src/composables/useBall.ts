@@ -17,7 +17,7 @@ export function useBalls() {
     return sharedBallTexture;
   }
 
-  function spawnBalls(app: Application) {
+  function spawnBalls(app: Application, type: number ) {
     const texture = ensureTexture(app);
 
     for (let i = 0; i < BALL_COUNT; i++) {
@@ -29,15 +29,15 @@ export function useBalls() {
 
       const newBall =
         i <= 3
-          ? new Ball(texture, RADIUS, x, y, vx, vy, Status.INFECTED)
-          : new Ball(texture, RADIUS, x, y, vx, vy);
+          ? new Ball(texture, RADIUS, x, y, vx, vy, Status.INFECTED, type)
+          : new Ball(texture, RADIUS, x, y, vx, vy, Status.SUSCEPTIBLE, type);
 
       balls.push(newBall);
       app.stage.addChild(newBall);
     }
   }
 
-  function resetBalls(app: Application) {
+  function resetBalls(app: Application,type: number) {
     // Remove and destroy existing balls from stage
     for (const ball of balls) {
       app.stage.removeChild(ball);
@@ -51,7 +51,7 @@ export function useBalls() {
     balls.length = 0;
     quarantinedBalls.length = 0;
 
-    spawnBalls(app);
+    spawnBalls(app,type);
   }
 
   function findCollision() {
@@ -176,14 +176,6 @@ export function useBalls() {
 
     ball.x = STOP_WALL + 10 + col * spacing;
     ball.y = startY + row * spacing;
-  }
-
-  function releaseBall(ball: Ball) {
-    const index = quarantinedBalls.indexOf(ball);
-    if (index === -1) return;
-
-    quarantinedBalls.splice(index, 1);
-    balls.push(ball);
   }
 
   return {

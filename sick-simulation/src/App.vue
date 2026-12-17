@@ -14,12 +14,15 @@
   let simulationChart: SimulationChart | null = null;
 
   let timePassed = ref(0);
+  const selectedAlert = ref(1);
 
   function handleReset() {
     if (!app || !chartCanvas.value) return;
     timePassed.value = 0;
+    chartCanvas.value.width = 260;
+    chartCanvas.value.height = 45;
     simulationChart = new SimulationChart(chartCanvas.value);
-    resetBalls(app);
+    resetBalls(app, selectedAlert.value);
   }
   onMounted(async () => {
     if (!chartCanvas.value || !simContainer.value) return;
@@ -36,7 +39,7 @@
     let rect = new Graphics().rect(STOP_WALL, 0, 2, app.screen.height).fill(0x000000);
     app.stage.addChild(rect);
     simulationChart = new SimulationChart(chartCanvas.value);
-    spawnBalls(app);
+    spawnBalls(app, selectedAlert.value);
 
     let frameCount = 0;
     app.ticker.add((time) => {
@@ -44,9 +47,9 @@
       timePassed.value += time.deltaMS;
       updateBalls(time, app);
 
-      if (frameCount % 1 === 0) {
+      if (frameCount % 2 === 0) {
         const currentStats = getStats();
-        simulationChart.addPoint(currentStats);
+        simulationChart?.addPoint(currentStats);
         stats.value = currentStats;
       }
       frameCount++;
@@ -70,19 +73,36 @@
       <div class="d-flex flex-column gap-3" style="min-width: 260px">
         <div class="card p-3 shadow-sm">
           <div class="d-flex flex-column gap-1">
-            <span style="color: green"><strong>Healthy:</strong> {{ stats.susceptible }}</span>
-            <span style="color: red"><strong>Sick:</strong> {{ stats.infected }}</span>
-            <span style="color: blue"><strong>Quarantine:</strong> {{ stats.recovered }}</span>
-            <span style="color: gray"><strong>Indefinite Coma:</strong> {{ stats.commad }}</span>
+            <span style="color: green"
+              ><strong>Healthy:</strong>
+              {{
+                stats.susceptible + ": " + Math.floor((stats.susceptible / 300) * 100) + "%"
+              }}</span
+            >
+            <span style="color: red"
+              ><strong>Sick:</strong>
+              {{ stats.infected + ": " + Math.floor((stats.infected / 300) * 100) + "%" }}</span
+            >
+            <span style="color: blue"
+              ><strong>Quarantined/Cured:</strong>
+              {{ stats.recovered + ": " + Math.floor((stats.recovered / 300) * 100) + "%" }}</span
+            >
+            <span style="color: gray"
+              ><strong>Indefinite Coma:</strong>
+              {{ stats.commad + ": " + Math.floor((stats.commad / 300) * 100) + "%" }}</span
+            >
             <hr class="my-2" />
             <span><strong>Hours Passed:</strong> {{ Math.floor(timePassed / 500) }}</span>
           </div>
         </div>
         <canvas ref="chartCanvas" width="260" height="45" class="border rounded"></canvas>
         <button class="btn btn-outline-primary" @click="handleReset()">Reset Simulation</button>
+        <select v-model="selectedAlert" class="form-select" aria-label="Default select example">
+          <option value="1">TTNSCSNVNYA</option>
+          <option value="2">TSIENOIIS Alerts</option>
+        </select>
       </div>
 
-      <!-- Right Column: PixiJS Canvas -->
       <div ref="simContainer" class="border rounded overflow-hidden"></div>
     </div>
   </div>
