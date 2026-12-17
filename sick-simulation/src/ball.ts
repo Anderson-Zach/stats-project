@@ -1,10 +1,11 @@
 import { Sprite, Texture, Point, Rectangle, STATE_BITS, Ticker } from "pixi.js";
 
 export const Status = {
-  SUSCEPTIBLE: 0xffffff,
+  SUSCEPTIBLE: 0x00b000,
   INFECTED: 0xff0000,
-  QUARATINED: 2,
+  QUARATINED: 0x0000ff,
   CURED: 3,
+  COMMAD: 0xaaaaaa
 };
 
 export type Status = (typeof Status)[keyof typeof Status];
@@ -15,7 +16,8 @@ export class Ball extends Sprite {
   public mass: number;
   private color: number;
   public status: Status;
-  private sickTime: number;
+  private timeToQuarantine: number;
+  private timeToComa: number;
   private stateTimerMs: number;
 
   constructor(
@@ -30,10 +32,10 @@ export class Ball extends Sprite {
   ) {
     // Pass the loaded texture to the parent Sprite constructor
     super(texture);
-
+    this.mass = 1;
     this.radius = radius;
-    this.width = radius * 2;
-    this.height = radius * 2;
+    this.width = this.radius * 2;
+    this.height = this.radius * 2;
     this.velocity = new Point(vx, vy);
     this.mass = 1;
     this.status = healthStatus;
@@ -44,7 +46,25 @@ export class Ball extends Sprite {
     this.tint = this.status;
     this.position.set(x, y);
     this.stateTimerMs = 0;
-    this.sickTime = 5000;
+    this.timeToQuarantine = 0;
+    for (let i = 0; i < 4; i++) {
+      this.timeToQuarantine += -2 * Math.log(1 - Math.random());
+    }
+
+    this.timeToComa = this.rollTimeToComa();
+  }
+
+  private rollTimeToComa(): number {
+    let u = Math.random();
+    while (u === 0 || u === 1) {
+      u = Math.random();
+    }
+
+    // Inverse logistic formula: t = (ln(u / (1 - u)) + 4.650) / 0.324
+    // (Swap 4.650 and 0.324 with 3.0 and 0.20 if using true simulation parameters)
+    const t = (Math.log(u / (1 - u)) + 4.65) / 0.324;
+
+    return Math.max(0, t);
   }
 
   update(time: Ticker, bounds: Rectangle) {
@@ -52,10 +72,13 @@ export class Ball extends Sprite {
     if (this.status === Status.INFECTED) {
       this.stateTimerMs += time.deltaMS;
 
-      if (this.stateTimerMs >= this.sickTime) {
-        this.status = Status.CURED;
-        this.color = Status.CURED;
-        this.stateTimerMs = 0;
+      if (this.stateTimerMs >= this.timeToQuarantine * 1000) {
+        this.status = Status.QUARATINED;
+        this.color = Status.QUARATINED;
+      }
+      if(this.stateTimerMs >= this.timeToComa * 1000){
+        this.status = Status.COMMAD;
+        this.color = Status.COMMAD;
       }
     }
     if (this.tint !== this.color) {
@@ -64,23 +87,12 @@ export class Ball extends Sprite {
     this.x += this.velocity.x * deltaTime;
     this.y += this.velocity.y * deltaTime;
 
-    if (this.status == Status.CURED) {
-      this.x = 750;
-      if (this.x - this.radius <= bounds.width) {
-        this.x =bounds.width + this.radius;
-        this.velocity.x *= -1;
-      } else if (this.x + this.radius >= bounds.width + 100) {
-        this.x = bounds.width + 100 - this.radius;
-        this.velocity.x *= -1;
-      }
-    } else {
-      if (this.x - this.radius <= 0) {
-        this.x = this.radius;
-        this.velocity.x *= -1;
-      } else if (this.x + this.radius >= bounds.width) {
-        this.x = bounds.width - this.radius;
-        this.velocity.x *= -1;
-      }
+    if (this.x - this.radius <= 0) {
+      this.x = this.radius;
+      this.velocity.x *= -1;
+    } else if (this.x + this.radius >= bounds.width) {
+      this.x = bounds.width - this.radius;
+      this.velocity.x *= -1;
     }
 
     // Top & Bottom walls

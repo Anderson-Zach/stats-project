@@ -1,22 +1,24 @@
-import { Application, Graphics, Rectangle } from "pixi.js";
+import { Application, Graphics, Texture } from "pixi.js";
 import { Ball, Status } from "../ball";
-import {RADIUS, INFECTION_CHANCE, BALL_COUNT, BASE_RADIUS, STOP_WALL} from "../constants";
-
+import { RADIUS, INFECTION_CHANCE, BALL_COUNT, BASE_RADIUS, STOP_WALL } from "../constants";
 
 export function useBalls() {
   const balls: Ball[] = [];
-
-
+  const quarantinedBalls: Ball[] = [];
+  let sharedBallTexture: Texture | null = null;
   //Rectanlge wall
-  
+
+  function ensureTexture(app: Application) {
+    if (!sharedBallTexture) {
+      const gfx = new Graphics().circle(0, 0, BASE_RADIUS).fill(0xffffff);
+      sharedBallTexture = app.renderer.generateTexture(gfx);
+      gfx.destroy();
+    }
+    return sharedBallTexture;
+  }
 
   function spawnBalls(app: Application) {
-    let rect = new Graphics().rect(STOP_WALL,0,2,app.screen.height).fill(0x000000);
-    app.stage.addChild(rect);
-    // Create shared texture once
-    const gfx = new Graphics().circle(0, 0, BASE_RADIUS).fill(0xffffff);
-    const sharedBallTexture = app.renderer.generateTexture(gfx);
-    gfx.destroy();
+    const texture = ensureTexture(app);
 
     for (let i = 0; i < BALL_COUNT; i++) {
       const x = RADIUS + Math.random() * (STOP_WALL - RADIUS * 2);
@@ -27,12 +29,29 @@ export function useBalls() {
 
       const newBall =
         i <= 3
-          ? new Ball(sharedBallTexture, RADIUS, x, y, vx, vy, Status.INFECTED)
-          : new Ball(sharedBallTexture, RADIUS, x, y, vx, vy);
+          ? new Ball(texture, RADIUS, x, y, vx, vy, Status.INFECTED)
+          : new Ball(texture, RADIUS, x, y, vx, vy);
 
       balls.push(newBall);
       app.stage.addChild(newBall);
     }
+  }
+
+  function resetBalls(app: Application) {
+    // Remove and destroy existing balls from stage
+    for (const ball of balls) {
+      app.stage.removeChild(ball);
+      ball.destroy();
+    }
+    for (const ball of quarantinedBalls) {
+      app.stage.removeChild(ball);
+      ball.destroy();
+    }
+
+    balls.length = 0;
+    quarantinedBalls.length = 0;
+
+    spawnBalls(app);
   }
 
   function findCollision() {
@@ -109,7 +128,11 @@ export function useBalls() {
     const boundsRect = app.screen;
     boundsRect.width = STOP_WALL;
     for (const ball of balls) {
-      ball.update(time, boundsRect);
+      if (ball.status == Status.QUARATINED || ball.status == Status.COMMAD) {
+        quarantineBall(ball, app);
+      } else {
+        ball.update(time, boundsRect);
+      }
     }
     findCollision();
   }
@@ -118,14 +141,49 @@ export function useBalls() {
     let susceptible = 0;
     let infected = 0;
     let recovered = 0;
+    let commad = 0;
 
-    for (const ball of balls) {
+    for (const ball of [...balls, ...quarantinedBalls]) {
       if (ball.status === Status.SUSCEPTIBLE) susceptible++;
       else if (ball.status === Status.INFECTED) infected++;
-      else if (ball.status === Status.CURED) recovered++;
+      else if (ball.status === Status.QUARATINED) recovered++;
+      else if (ball.status === Status.COMMAD) commad++;
+
     }
 
-    return { susceptible, infected, recovered };
+    return { susceptible, infected, recovered, commad };
+  }
+
+  function quarantineBall(ball: Ball, app: Application) {
+    const index = balls.indexOf(ball);
+    if (index === -1) return; // already quarantined or not in list
+
+    balls.splice(index, 1);
+    quarantinedBalls.push(ball);
+
+    // Optional: stop its movement or hide/move it visually
+    ball.velocity.x = 0;
+    ball.velocity.y = 0;
+
+    const spacing = RADIUS * 2 + 4; // 18px (diameter 14 + 4px gap)
+    const startY = 20;
+    const availableHeight = app.screen.height - startY;
+    const perColumn = Math.floor(availableHeight / spacing);
+
+    const quaratinedIndex = quarantinedBalls.length - 1;
+    const col = Math.floor(quaratinedIndex / perColumn);
+    const row = quaratinedIndex % perColumn;
+
+    ball.x = STOP_WALL + 10 + col * spacing;
+    ball.y = startY + row * spacing;
+  }
+
+  function releaseBall(ball: Ball) {
+    const index = quarantinedBalls.indexOf(ball);
+    if (index === -1) return;
+
+    quarantinedBalls.splice(index, 1);
+    balls.push(ball);
   }
 
   return {
@@ -133,5 +191,6 @@ export function useBalls() {
     spawnBalls,
     updateBalls,
     getStats,
+    resetBalls,
   };
 }

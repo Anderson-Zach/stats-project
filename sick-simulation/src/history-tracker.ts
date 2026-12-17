@@ -2,6 +2,7 @@ export interface HistoryPoint {
   susceptible: number; // light blue / white
   infected: number; // brown / red
   recovered: number; // purple
+  commad: number;
 }
 
 export class SimulationChart {
@@ -32,6 +33,7 @@ export class SimulationChart {
       let histStat = this.history[i];
       let x = 0.25 * i;
       let sliceW = 0.5;
+
       this.ctx.fillStyle = "green";
       this.ctx.fillRect(x, 0, sliceW, heightPoint * histStat.susceptible);
 
@@ -43,10 +45,18 @@ export class SimulationChart {
         heightPoint * histStat.recovered,
       );
 
+      this.ctx.fillStyle = "grey";
+      this.ctx.fillRect(
+        x,
+        heightPoint * (histStat.susceptible + histStat.recovered),
+        sliceW,
+        heightPoint * histStat.commad,
+      );
+
       this.ctx.fillStyle = "red";
       this.ctx.fillRect(
         x,
-        heightPoint * histStat.susceptible + heightPoint * histStat.recovered,
+        heightPoint * (histStat.susceptible + histStat.recovered + histStat.commad),
         sliceW,
         heightPoint * histStat.infected,
       );

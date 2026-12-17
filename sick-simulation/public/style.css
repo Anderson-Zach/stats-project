@@ -16,3 +16,7 @@ body {
 canvas {
   display: block;
 }
+
+.stats {
+  position: absolute;
+}

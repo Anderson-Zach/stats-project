@@ -1,18 +1,26 @@
 <script setup lang="ts">
   import { ref, onMounted, onUnmounted } from "vue";
-  import { Application } from "pixi.js";
+  import { Application, Graphics } from "pixi.js";
   import { SimulationChart, type HistoryPoint } from "./history-tracker";
   import { useBalls } from "./composables/useBall";
-
-
+  import { STOP_WALL } from "./constants";
   const chartCanvas = ref<HTMLCanvasElement | null>(null);
   const simContainer = ref<HTMLDivElement | null>(null);
-  const stats = ref<HistoryPoint>({ susceptible: 0, infected: 0, recovered: 0 });
+  const stats = ref<HistoryPoint>({ susceptible: 0, infected: 0, recovered: 0, commad: 0 });
 
-  const { spawnBalls, updateBalls, getStats } = useBalls();
+  const { spawnBalls, updateBalls, getStats, resetBalls } = useBalls();
 
   let app: Application | null = null;
+  let simulationChart: SimulationChart | null = null;
 
+  let timePassed = ref(0);
+
+  function handleReset() {
+    if (!app || !chartCanvas.value) return;
+    timePassed.value = 0;
+    simulationChart = new SimulationChart(chartCanvas.value);
+    resetBalls(app);
+  }
   onMounted(async () => {
     if (!chartCanvas.value || !simContainer.value) return;
 
@@ -25,15 +33,15 @@
     });
 
     simContainer.value.appendChild(app.canvas);
-
-    const simulationChart = new SimulationChart(chartCanvas.value);
+    let rect = new Graphics().rect(STOP_WALL, 0, 2, app.screen.height).fill(0x000000);
+    app.stage.addChild(rect);
+    simulationChart = new SimulationChart(chartCanvas.value);
     spawnBalls(app);
 
     let frameCount = 0;
-
     app.ticker.add((time) => {
       if (!app) return;
-
+      timePassed.value += time.deltaMS;
       updateBalls(time, app);
 
       if (frameCount % 1 === 0) {
@@ -54,13 +62,28 @@
 </script>
 
 <template>
-  <div class="simulation-wrapper">
-    <div class="stats">
-      <span>Healthy: {{ stats.susceptible }}</span>
-      <span>Sick: {{ stats.infected }}</span>
-      <span>Recovered: {{ stats.recovered }}</span>
+  <div class="container-fluid py-3">
+    <h1 class="mb-4"><i>Turbo Turbo Nasty Sometimes Coma Sometimes Not</i> Simulation</h1>
+
+    <div class="d-flex flex-column flex-lg-row align-items-start gap-4">
+      <!-- Left Column: Stats & Chart -->
+      <div class="d-flex flex-column gap-3" style="min-width: 260px">
+        <div class="card p-3 shadow-sm">
+          <div class="d-flex flex-column gap-1">
+            <span style="color: green"><strong>Healthy:</strong> {{ stats.susceptible }}</span>
+            <span style="color: red"><strong>Sick:</strong> {{ stats.infected }}</span>
+            <span style="color: blue"><strong>Quarantine:</strong> {{ stats.recovered }}</span>
+            <span style="color: gray"><strong>Indefinite Coma:</strong> {{ stats.commad }}</span>
+            <hr class="my-2" />
+            <span><strong>Hours Passed:</strong> {{ Math.floor(timePassed / 500) }}</span>
+          </div>
+        </div>
+        <canvas ref="chartCanvas" width="260" height="45" class="border rounded"></canvas>
+        <button class="btn btn-outline-primary" @click="handleReset()">Reset Simulation</button>
+      </div>
+
+      <!-- Right Column: PixiJS Canvas -->
+      <div ref="simContainer" class="border rounded overflow-hidden"></div>
     </div>
-    <canvas ref="chartCanvas" width="260" height="45"></canvas>
-    <div ref="simContainer"></div>
   </div>
 </template>
