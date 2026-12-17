@@ -70,7 +70,7 @@
 
     <div class="d-flex flex-column flex-lg-row align-items-start gap-4">
       <!-- Left Column: Stats & Chart -->
-      <div class="d-flex flex-column gap-3" style="min-width: 260px">
+      <div class="d-flex flex-column gap-3" style="min-width: 260px; max-width: 325px;">
         <div class="card p-3 shadow-sm">
           <div class="d-flex flex-column gap-1">
             <span style="color: green"
@@ -98,9 +98,12 @@
         <canvas ref="chartCanvas" width="260" height="45" class="border rounded"></canvas>
         <button class="btn btn-outline-primary" @click="handleReset()">Reset Simulation</button>
         <select v-model="selectedAlert" class="form-select" aria-label="Default select example">
-          <option value="1">TTNSCSNVNYA</option>
-          <option value="2">TSIENOIIS Alerts</option>
+          <option value="1">TTNSCSNVNYA - (k = 4, θ = 2)</option>
+          <option value="2">TSIENOIIS Alerts - (k = 5, θ = 4)</option>
         </select>
+        <div>The time from getting sick, to going into quarantine is a gamma distrubtuion.<br><br>
+          The time from getting sick to going into a indefinite coma is a logistic distrubution.
+        </div>
       </div>
 
       <div ref="simContainer" class="border rounded overflow-hidden"></div>

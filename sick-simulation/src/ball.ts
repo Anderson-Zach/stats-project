@@ -5,7 +5,7 @@ export const Status = {
   INFECTED: 0xff0000,
   QUARATINED: 0x0000ff,
   CURED: 3,
-  COMMAD: 0xaaaaaa
+  COMMAD: 0xaaaaaa,
 };
 
 export type Status = (typeof Status)[keyof typeof Status];
@@ -46,15 +46,19 @@ export class Ball extends Sprite {
     this.tint = this.status;
     this.position.set(x, y);
     this.stateTimerMs = 0;
-    this.timeToQuarantine = 0;
+    this.timeToQuarantine = this.rollTimeToQuarantine(type);
+    this.timeToComa = this.rollTimeToComa();
+  }
+
+  private rollTimeToQuarantine(type: number): number {
+    let timeToQ = 0;
     let k = type == 2 ? 5 : 4;
     let theta = type == 2 ? 4 : 2;
-   
-    for (let i = 0; i < k; i++) {
-      this.timeToQuarantine += -theta * Math.log(1 - Math.random());
-    }
 
-    this.timeToComa = this.rollTimeToComa();
+    for (let i = 0; i < k; i++) {
+      timeToQ += -theta * Math.log(1 - Math.random());
+    }
+    return timeToQ
   }
 
   private rollTimeToComa(): number {
@@ -63,8 +67,6 @@ export class Ball extends Sprite {
       u = Math.random();
     }
 
-    // Inverse logistic formula: t = (ln(u / (1 - u)) + 4.650) / 0.324
-    // (Swap 4.650 and 0.324 with 3.0 and 0.20 if using true simulation parameters)
     const t = (Math.log(u / (1 - u)) + 4.65) / 0.324;
 
     return Math.max(0, t);
@@ -79,7 +81,7 @@ export class Ball extends Sprite {
         this.status = Status.QUARATINED;
         this.color = Status.QUARATINED;
       }
-      if(this.stateTimerMs >= this.timeToComa * 1000){
+      if (this.stateTimerMs >= this.timeToComa * 1000) {
         this.status = Status.COMMAD;
         this.color = Status.COMMAD;
       }
