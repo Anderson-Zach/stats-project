@@ -35,10 +35,17 @@ jobs:
           npm ci
           npm run build
 
+      - name: Build traffic-pather
+        working-directory: ./traffic-pather
+        run: |
+          npm ci
+          npm run build
+
       - name: Combine built sites
         run: |
-          mkdir -p _site/sick-simulation
+          mkdir -p _site/sick-simulation _site/traffic-pather
           cp -r sick-simulation/dist/* _site/sick-simulation/
+          cp -r traffic-pather/dist/* _site/traffic-pather/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
