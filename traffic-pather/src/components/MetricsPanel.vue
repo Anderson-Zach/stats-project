@@ -189,7 +189,7 @@ function getEventTagLabel(entry: TelemetryLogEntry): string {
           <div
             v-if="thresholdLeftPct !== null"
             class="threshold-line"
-            :style="{ left: `calc(96px + (100% - 238px) * ${(thresholdLeftPct / 100).toFixed(4)})` }"
+            :style="{ left: `calc(84px + (100% - 208px) * ${(thresholdLeftPct / 100).toFixed(4)})` }"
             title="SOMSPF - 5.0 min practical threshold"
           >
             <span class="threshold-tag mono">-5m</span>
@@ -269,7 +269,7 @@ function getEventTagLabel(entry: TelemetryLogEntry): string {
 
 .algo-strip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -277,16 +277,16 @@ function getEventTagLabel(entry: TelemetryLogEntry): string {
 
 .algo-col {
   position: relative;
-  padding: 12px 16px;
-  border-right: 1px solid var(--border);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   transition: opacity 0.16s ease;
 }
 
 .algo-col:last-child {
-  border-right: none;
+  border-bottom: none;
 }
 
 .algo-col.dimmed {
@@ -358,7 +358,7 @@ function getEventTagLabel(entry: TelemetryLogEntry): string {
 }
 
 .primary-metric {
-  font-size: 1.65rem;
+  font-size: 1.4rem;
   font-weight: 700;
   line-height: 1.15;
   color: var(--text-bright);
@@ -403,8 +403,8 @@ function getEventTagLabel(entry: TelemetryLogEntry): string {
 .about-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: 1fr;
+  gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -436,21 +436,22 @@ function getEventTagLabel(entry: TelemetryLogEntry): string {
   color: var(--text-soft);
 }
 
-/* Bottom Section directly on dark surface with thin dividers */
+/* Bottom Section stacked in sidebar with thin dividers */
 .bottom-section {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: 1fr;
+  gap: 14px;
   border-top: 1px solid var(--border);
   padding-top: 12px;
 }
 
 .threshold-pane {
-  padding-right: 18px;
-  border-right: 1px solid var(--border);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
 }
 
 .events-pane {
-  padding-left: 18px;
+  padding-left: 0;
 }
 
 .pane-head {
@@ -510,7 +511,7 @@ function getEventTagLabel(entry: TelemetryLogEntry): string {
 
 .bar-row {
   display: grid;
-  grid-template-columns: 88px 1fr 132px;
+  grid-template-columns: 76px 1fr 116px;
   align-items: center;
   gap: 8px;
 }
@@ -542,21 +543,21 @@ function getEventTagLabel(entry: TelemetryLogEntry): string {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  font-size: 0.75rem;
+  gap: 6px;
+  font-size: 0.74rem;
 }
 
 .bar-min {
   color: var(--text-bright);
   font-weight: 600;
-  min-width: 42px;
+  min-width: 40px;
   text-align: right;
 }
 
 .delta-text {
-  min-width: 78px;
+  min-width: 70px;
   text-align: right;
-  font-size: 0.71rem;
+  font-size: 0.7rem;
 }
 
 .delta-text.neutral {
@@ -618,36 +619,9 @@ function getEventTagLabel(entry: TelemetryLogEntry): string {
   color: var(--text-soft);
 }
 
-@media (max-width: 960px) {
-  .algo-strip,
-  .about-grid {
-    grid-template-columns: 1fr;
-  }
-  .algo-col {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-  .algo-col:last-child {
-    border-bottom: none;
-  }
-  .bottom-section {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .threshold-pane {
-    padding-right: 0;
-    padding-bottom: 14px;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-  .events-pane {
-    padding-left: 0;
-  }
-}
-
 @media (max-width: 560px) {
   .bar-row {
-    grid-template-columns: 76px 1fr 112px;
+    grid-template-columns: 72px 1fr 108px;
   }
   .threshold-line {
     display: none;

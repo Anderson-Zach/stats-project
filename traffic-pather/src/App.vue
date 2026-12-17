@@ -174,26 +174,56 @@ void ALGORITHM_ORDER;
       @update:selected-algorithm="handleSelectedAlgorithmChange"
     />
 
-    <NetworkCanvas
-      :nodes="world.nodes"
-      :edges="world.edges"
-      :start-id="world.startId"
-      :goal-id="world.goalId"
-      :run-mode="world.runMode"
-      :selected-algorithm="world.selectedAlgorithm"
-      :algorithms="world.algorithms"
-      :node-click-mode="nodeClickMode"
-      :sim-clock-minutes="world.simClockMinutes"
-      :telemetry-log="world.telemetryLog"
-      @select-node="handleSelectNode"
-      @update:node-click-mode="nodeClickMode = $event"
-    />
+    <div class="workspace-grid">
+      <aside class="info-sidebar">
+        <MetricsPanel
+          :algorithms="world.algorithms"
+          :run-mode="world.runMode"
+          :selected-algorithm="world.selectedAlgorithm"
+          :telemetry-log="world.telemetryLog"
+        />
+      </aside>
 
-    <MetricsPanel
-      :algorithms="world.algorithms"
-      :run-mode="world.runMode"
-      :selected-algorithm="world.selectedAlgorithm"
-      :telemetry-log="world.telemetryLog"
-    />
+      <div class="map-stage">
+        <NetworkCanvas
+          :nodes="world.nodes"
+          :edges="world.edges"
+          :start-id="world.startId"
+          :goal-id="world.goalId"
+          :run-mode="world.runMode"
+          :selected-algorithm="world.selectedAlgorithm"
+          :algorithms="world.algorithms"
+          :node-click-mode="nodeClickMode"
+          :sim-clock-minutes="world.simClockMinutes"
+          :telemetry-log="world.telemetryLog"
+          @select-node="handleSelectNode"
+          @update:node-click-mode="nodeClickMode = $event"
+        />
+      </div>
+    </div>
   </main>
 </template>
+
+<style scoped>
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.info-sidebar,
+.map-stage {
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .map-stage {
+    order: -1;
+  }
+}
+</style>
